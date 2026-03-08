@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Tracker 12.0 - NEXT GEN</title>
+<style>
+:root {
+    --neon-blue: #00f5ff;
+    --neon-green: #00ff95;
+    --neon-pink: #ff007f;
+    --bg-dark: #020617;
+}
+
+body {
+    font-family: 'Orbitron', 'Segoe UI', sans-serif;
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 50% 50%, rgba(0, 245, 255, 0.1) 0%, transparent 80%),
+        linear-gradient(rgba(2, 6, 23, 0.9), rgba(2, 6, 23, 0.9)),
+        url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+    color: white; text-align: center; direction: rtl; margin: 0; padding: 20px;
+    perspective: 1000px;
+}
+
+/* خلفية متحركة جزيئية */
+.bg-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle, transparent 20%, var(--bg-dark) 20%, var(--bg-dark) 80%, transparent 80%, transparent) 0% 0% / 64px 64px,
+                radial-gradient(circle, transparent 20%, var(--bg-dark) 20%, var(--bg-dark) 80%, transparent 80%, transparent) 32px 32px / 64px 64px;
+    opacity: 0.1; z-index: -1; animation: bgMove 20s linear infinite;
+}
+@keyframes bgMove { from { background-position: 0 0; } to { background-position: 1000px 1000px; } }
+
+.container { max-width: 700px; margin: auto; }
+
+/* تصميم كروت النيون الزجاجية */
+.glass-panel {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 25px;
+    padding: 25px; margin-bottom: 25px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 245, 255, 0.1);
+    transform-style: preserve-3d; transition: transform 0.3s;
+}
+.glass-panel:hover { transform: translateY(-5px) rotateX(2deg); }
+
+/* شريط إنجاز اليوم العملاق */
+.daily-hub {
+    border: 2px solid var(--neon-blue);
+    box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+}
+
+.daily-bar-outer {
+    height: 25px; background: rgba(255,255,255,0.05); border-radius: 50px;
+    overflow: hidden; border: 1px solid rgba(0, 245, 255, 0.5); margin-top: 15px;
+}
+#dailyBar { 
+    height: 100%; width: 0%; 
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+    box-shadow: 0 0 20px var(--neon-blue);
+    transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* الأقسام القابلة للطي بتصميم Cyber */
+.collapsible {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--neon-blue); cursor: pointer; padding: 20px; width: 100%;
+    border: 1px solid rgba(0, 245, 255, 0.2); border-radius: 15px;
+    margin-top: 15px; font-size: 1.3em; font-weight: 900;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: 0.4s; text-shadow: 0 0 10px var(--neon-blue);
+}
+.active, .collapsible:hover {
+    background: rgba(0, 245, 255, 0.1);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+}
+
+.section-done {
+    border-color: var(--neon-green) !important;
+    color: var(--neon-green) !important;
+    text-shadow: 0 0 10px var(--neon-green);
+    background: rgba(0, 255, 149, 0.05) !important;
+}
+
+.content {
+    max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out;
+    background: rgba(0,0,0,0.2); border-radius: 0 0 15px 15px;
+}
+
+/* كروت المهام ثلاثية الأبعاد */
+.task-card {
+    background: rgba(255, 255, 255, 0.02);
+    border-left: 4px solid var(--neon-blue);
+    padding: 15px; margin: 15px; border-radius: 10px;
+    transition: 0.3s; position: relative;
+}
+.completed {
+    border-left-color: var(--neon-green);
+    background: rgba(0, 255, 149, 0.05);
+    opacity: 0.6; filter: grayscale(0.5);
+    transform: scale(0.98);
+}
+.completed strong { text-decoration: line-through; color: var(--neon-green); }
+
+/* الأزرار المضيئة */
+button {
+    background: transparent; border: 1px solid var(--neon-blue);
+    color: var(--neon-blue); padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-weight: bold; transition: 0.3s;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+button:hover {
+    background: var(--neon-blue); color: black;
+    box-shadow: 0 0 20px var(--neon-blue);
+}
+.btn-multi { border-color: var(--neon-pink); color: var(--neon-pink); }
+.btn-multi:hover { background: var(--neon-pink); color: white; box-shadow: 0 0 20px var(--neon-pink); }
+
+.stat-box {
+    background: rgba(0,0,0,0.4); padding: 15px; border-radius: 15px;
+    border-top: 2px solid var(--neon-blue); flex: 1;
+}
+
+.hidden { display: none; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="bg-overlay"></div>
+
+<div class="container">
+    <h1 style="font-size: 2.5em; letter-spacing: 5px; color: var(--neon-blue); text-shadow: 0 0 20px var(--neon-blue);">SYSTEM INITIALIZED</h1>
+
+    <div id="menu">
+        <div class="glass-panel" style="margin-top: 50px;">
+            <p>مرحباً بك في نظام إدارة الحياة المتقدم</p>
+            <button onclick="startApp('new')" style="font-size: 1.2em; padding: 15px 40px;">بدء دورة جديدة 🆕</button>
+            <br><br>
+            <button onclick="startApp('resume')" style="border-color: var(--neon-green); color: var(--neon-green);">استعادة البيانات السابقة ▶️</button>
+        </div>
+    </div>
+
+    <div id="game" class="hidden">
+        <div class="glass-panel daily-hub">
+            <span style="font-size: 1.2em; color: var(--neon-blue);">CORE PROGRESS: <span id="dailyPercent">0</span>%</span>
+            <div class="daily-bar-outer"><div id="dailyBar"></div></div>
+        </div>
+
+        <div class="glass-panel" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;">
+            <div style="flex: 1;">
+                <span id="rankDisplay" style="font-size: 1.4em; color: var(--neon-green);">مبتدئ 🐣</span>
+                <p>يوم <span id="currentDay">1</span> من <input type="number" id="challengeGoal" class="challenge-input" style="background:transparent; border:none; border-bottom: 1px solid var(--neon-blue); color:white; width: 40px; text-align:center;" value="30" oninput="updateChallengeUI(); save();"></p>
+            </div>
+            <button onclick="nextChallengeDay()" style="border-color: var(--neon-green); color: var(--neon-green);">تجاوز اليوم ✅</button>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+            <div class="stat-box">💪 <br> <span id="strengthText">5</span>%</div>
+            <div class="stat-box" style="border-top-color: var(--neon-pink);">🫁 <br> <span id="fitnessText">5</span>%</div>
+            <div class="stat-box" style="border-top-color: var(--neon-green);">⚡ <br> <span id="energyText">5</span>%</div>
+        </div>
+
+        <div id="sectionsContainer">
+            <button class="collapsible" id="btn-basic">🦷 النظافة والعبادة <span>+</span></button>
+            <div class="content" id="basicSection"></div>
+
+            <button class="collapsible" id="btn-body">🏋️‍♂️ تمارين الجسم <span>+</span></button>
+            <div class="content" id="bodySection"></div>
+
+            <button class="collapsible" id="btn-face">😬 تمارين الوجه <span>+</span></button>
+            <div class="content" id="faceSection"></div>
+
+            <button class="collapsible" id="btn-skill">📚 المهارات والدراسة <span>+</span></button>
+            <div class="content" id="skillSection"></div>
+        </div>
+
+        <button onclick="resetOnlyTasks()" style="margin-top: 40px; border-color: var(--neon-pink); color: var(--neon-pink); font-size: 0.8em; opacity: 0.5;">Emergency Reset 🧹</button>
+    </div>
+</div>
+
+<script>
+let strength=5, fitness=5, energy=5, currentDay=1;
+let taskProgress = {};
+
+// دالة البدء
+function startApp(mode){
+    if(mode === 'resume') load();
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    renderAll();
+    initCollapsibles();
+    updateStatsUI();
+    updateDailyProgress();
+}
+
+function initCollapsibles() {
+    let coll = document.getElementsByClassName("collapsible");
+    for (let i = 0; i < coll.length; i++) {
+        coll[i].onclick = function() {
+            this.classList.toggle("active");
+            let content = this.nextElementSibling;
+            if (content.style.maxHeight) content.style.maxHeight = null;
+            else content.style.maxHeight = content.scrollHeight + "px";
+        };
+    }
+}
+
+const taskData = {
+    basic: [{n:"تفريش الأسنان", g:2}, {n:"الصلاة", g:5}, {n:"قرآن (صفحة)", g:20}],
+    body: [
+        {n:"بوش أب", g:100, s:"strength", m:[10, 25]},
+        {n:"سيت أب", g:100, s:"fitness", m:[10, 25]},
+        {n:"سكوات", g:100, s:"strength", m:[10, 25]},
+        {n:"بلانك", g:1, s:"fitness"},
+        {n:"توازن", g:1, s:"fitness"}
+    ],
+    face: [
+        {n:"ابتسامة السمچة", g:1, s:"energy"}, {n:"تمرين اوب", g:1, s:"energy"},
+        {n:"عض القلم", g:1, s:"energy"}, {n:"قلم بين برطم وخشم", g:1, s:"energy"},
+        {n:"سايد بوس", g:1, s:"energy"}, {n:"خشم", g:1, s:"energy"},
+        {n:"كماشة خدود", g:1, s:"energy"}, {n:"كماشة جو لاين", g:1, s:"energy"},
+        {n:"نام راسك بالنص", g:1, s:"energy"}
+    ],
+    skill: [
+        {n:"دراسة (ساعة)", g:2}, {n:"تدريب لغة", g:30, m:[10]},
+        {n:"تعلم مهارة", g:1}, {n:"تعلم بيانو", g:30, m:[10]}
+    ]
+};
+
+function renderAll(){
+    for(let sec in taskData){
+        const container = document.getElementById(sec + "Section");
+        container.innerHTML = "";
+        taskData[sec].forEach(t => {
+            let current = taskProgress[t.n] || 0;
+            let div = document.createElement("div");
+            div.className = "task-card" + (current >= t.g ? " completed" : "");
+            
+            let btns = `<button onclick="updateTask('${t.n}', 1, ${t.g}, '${t.s||'none'}', this, '${sec}')">${t.g===1?'COMPLETE':'+1'}</button>`;
+            if(t.m) t.m.forEach(step => {
+                btns += `<button class="btn-multi" onclick="updateTask('${t.n}', ${step}, ${t.g}, '${t.s||'none'}', this, '${sec}')">+${step}</button>`;
+            });
+
+            div.innerHTML = `
+                <strong>${t.n} ${current >= t.g ? '⚡' : ''}</strong>
+                <div style="font-size: 0.8em; color: gray; margin: 5px 0;">STATUS: ${current}/${t.g}</div>
+                ${btns}
+                <button style="border-color: gray; color: gray; font-size: 0.7em;" onclick="updateTask('${t.n}', -1, ${t.g}, '${t.s||'none'}', this, '${sec}')">-</button>
+            `;
+            container.appendChild(div);
+        });
+    }
+    checkSectionsCompletion();
+    updateChallengeUI();
+}
+
+function updateTask(name, amount, goal, statType, btn, secKey){
+    if(!taskProgress[name]) taskProgress[name] = 0;
+    let newVal = taskProgress[name] + amount;
+    if(newVal < 0) newVal = 0; if(newVal > goal) newVal = goal;
+    
+    taskProgress[name] = newVal;
+    renderAll(); 
+    if(newVal === goal && amount > 0) {
+        if(statType === "strength") strength += 0.5;
+        if(statType === "fitness") fitness += 0.5;
+        if(statType === "energy") energy += 0.5;
+    }
+    updateStatsUI(); updateDailyProgress(); save();
+}
+
+function updateDailyProgress(){
+    let total = 0, done = 0;
+    for(let s in taskData) { 
+        taskData[s].forEach(t => { total++; if((taskProgress[t.n]||0)>=t.g) done++; });
+    }
+    let p = Math.round((done/total)*100);
+    document.getElementById("dailyPercent").innerText = p;
+    document.getElementById("dailyBar").style.width = p + "%";
+}
+
+function checkSectionsCompletion(){
+    for(let sec in taskData){
+        let allDone = taskData[sec].every(t => (taskProgress[t.n] || 0) >= t.g);
+        let btn = document.getElementById("btn-" + sec);
+        if(allDone) btn.classList.add("section-done");
+        else btn.classList.remove("section-done");
+    }
+}
+
+function updateStatsUI(){
+    document.getElementById("strengthText").innerText = strength.toFixed(1);
+    document.getElementById("fitnessText").innerText = fitness.toFixed(1);
+    document.getElementById("energyText").innerText = energy.toFixed(1);
+}
+
+function nextChallengeDay(){
+    if(confirm("UPLOAD PROGRESS TO CLOUD? (Next Day)")){
+        currentDay++; taskProgress = {}; save(); renderAll(); updateDailyProgress();
+    }
+}
+
+function updateChallengeUI(){
+    const goal = parseInt(document.getElementById("challengeGoal").value) || 1;
+    const p = (currentDay / goal) * 100;
+    let r = "RECRUIT 🐣";
+    if(p >= 20) r = "WARRIOR 🛡️"; if(p >= 50) r = "ELITE 🔥";
+    if(p >= 80) r = "CYBORG 🦁"; if(p >= 100) r = "LEGEND 👑";
+    document.getElementById("rankDisplay").innerText = r;
+}
+
+function save(){ localStorage.setItem("lifeTracker12_save", JSON.stringify({strength, fitness, energy, currentDay, taskProgress})); }
+function load(){
+    let d = JSON.parse(localStorage.getItem("lifeTracker12_save"));
+    if(d){ strength=d.strength; fitness=d.fitness; energy=d.energy; currentDay=d.currentDay; taskProgress=d.taskProgress; }
+}
+</script>
+</body>
+</html>
